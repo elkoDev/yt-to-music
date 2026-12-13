@@ -2,6 +2,8 @@
 
 A lightweight, responsive desktop UI built on top of [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) using **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **Tailwind CSS v4**. Designed primarily for **macOS**, with full **Windows** support.
 
+![YT to Music Desktop UI](docs/screenshot.png)
+
 ## Features
 
 - **Audio & Video Extraction**: Extract audio (`MP3`, `M4A`, `FLAC`, `OPUS`, `WAV` with configurable bitrate/VBR quality) or download video (`Best`, `4K`, `1080p`, `720p`, `480p` in `MP4`, `MKV`, `WEBM`).
