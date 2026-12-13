@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  publish-tauri:
+  build-and-upload:
     strategy:
       fail-fast: false
       matrix:
@@ -53,14 +53,46 @@ jobs:
           npx tsc --noEmit
           cargo test --manifest-path src-tauri/Cargo.toml
 
-      - name: Build and upload Tauri release
+      - name: Build and upload Tauri release assets
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
           releaseName: "YT to Music v__VERSION__"
-          releaseBody: "See [README](https://github.com/elkoDev/yt-to-music#download--install) for prerequisites (`yt-dlp` & `ffmpeg`) and macOS first-launch instructions."
-          releaseDraft: false
+          releaseBody: |
+            ### Prerequisites
+            YT to Music wraps your local `yt-dlp` and `ffmpeg` binaries:
+            - **macOS**: `brew install yt-dlp ffmpeg`
+            - **Windows**: `winget install yt-dlp.yt-dlp Gyan.FFmpeg`
+
+            ### macOS First Launch (Unsigned Build)
+            After dragging `YT to Music.app` into `/Applications`, clear the Gatekeeper quarantine attribute in Terminal:
+            ```bash
+            xattr -cr "/Applications/YT to Music.app"
+            ```
+
+            See the [README](https://github.com/elkoDev/yt-to-music#download--install) for full documentation.
+          releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  publish-release:
+    needs: build-and-upload
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Publish draft GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v$(node -p "require('./package.json').version")"
+          fi
+          echo "Publishing release ${TAG}..."
+          gh release edit "${TAG}" --draft=false
