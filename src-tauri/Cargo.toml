@@ -1,6 +1,6 @@
 [package]
 name = "yt-to-music"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lightweight cross-platform desktop UI for yt-dlp"
 authors = ["Vorlab"]
 edition = "2021"
